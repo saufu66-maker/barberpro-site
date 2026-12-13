@@ -1,0 +1,17 @@
+{
+  "name": "barberpro-site",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Статический сайт барбершопа БарберПро в Нефтеюганске",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "dev": "node scripts/serve.mjs",
+    "prebuild": "npm test",
+    "build": "node scripts/build.mjs",
+    "lint": "node --check assets/app.js && node --check scripts/serve.mjs && node --check scripts/build.mjs && node --check tests/site.test.mjs",
+    "test": "node --test tests/site.test.mjs"
+  }
+}
