@@ -10,10 +10,11 @@ const format = (bytes) => `${(bytes / 1024).toFixed(1)} KB`;
 await rm(dist, { recursive: true, force: true });
 await mkdir(dist, { recursive: true });
 
-for (const file of ["index.html", "favicon.svg", "robots.txt"]) {
+for (const file of ["index.html", "privacy.html", "favicon.svg", "robots.txt"]) {
   await cp(resolve(root, file), resolve(dist, file));
 }
 await cp(resolve(root, "assets"), resolve(dist, "assets"), { recursive: true });
+await cp(resolve(root, "admin"), resolve(dist, "admin"), { recursive: true });
 
 const files = await readdir(dist, { recursive: true });
 let total = 0;

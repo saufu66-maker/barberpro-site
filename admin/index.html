@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#eceee8">
+  <title>Панель управления — БарберПро</title>
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../assets/fonts/golos-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/oswald-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="admin.css">
+  <script src="admin.js" defer></script>
+</head>
+<body>
+
+<div id="toasts" class="toasts" role="status" aria-live="polite" aria-relevant="additions"></div>
+
+<!-- ============ Экран входа / проверки ============ -->
+<section id="auth-screen" class="auth-screen" aria-label="Доступ в панель управления" hidden>
+  <aside class="auth-brand" aria-label="БарберПро">
+    <div class="auth-brand-top">
+      <svg class="brand-mark brand-mark--light" viewBox="0 0 44 44" width="40" height="40" aria-hidden="true" focusable="false">
+        <rect width="44" height="44" fill="currentColor"/>
+        <path d="M12 11l10 22M23 11l10 22" stroke="#f4f4ef" stroke-width="3.5"/>
+        <path d="M31 11l3.5 8" stroke="#c3a45c" stroke-width="3.5"/>
+      </svg>
+      <span>Панель управления</span>
+    </div>
+    <div class="auth-brand-main">
+      <p class="eyebrow eyebrow--light">Книга заказов барбершопа</p>
+      <p class="auth-wordmark" aria-hidden="true">Барбер<span>Про<i>.</i></span></p>
+      <div class="stripe-motif" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+      <p class="auth-brand-note">Заявки, услуги, фотографии и тексты сайта — в одном спокойном рабочем месте.</p>
+    </div>
+    <p class="auth-brand-foot">Нефтеюганск · 6-й микрорайон, 54</p>
+  </aside>
+
+  <div class="auth-panel">
+    <div class="auth-panel-inner">
+
+      <div id="auth-loading" class="auth-state">
+        <span class="spinner" aria-hidden="true"></span>
+        <p class="eyebrow">Проверка доступа</p>
+        <h1 class="auth-title">Открываем панель…</h1>
+        <p class="auth-text">Проверяем сессию администратора.</p>
+      </div>
+
+      <div id="auth-unavailable" class="auth-state" hidden>
+        <p class="eyebrow">Связь с сервером</p>
+        <h1 class="auth-title">Сервер управления недоступен</h1>
+        <p class="auth-text">Панель работает только вместе с сервером БарберПро. Запустите его командой <code>npm run dev</code> в папке сайта и откройте страницу <code>/admin/</code>.</p>
+        <p class="auth-note">На статическом хостинге админ-панель недоступна: там публикуется только сайт, а заявки и правки контента требуют сервера.</p>
+        <p class="auth-detail" id="unavailable-detail"></p>
+        <button type="button" class="btn btn--primary" id="retry-session">Проверить снова</button>
+      </div>
+
+      <div id="auth-setup" class="auth-state" hidden>
+        <p class="eyebrow">Первый запуск</p>
+        <h1 class="auth-title">Создайте пароль администратора</h1>
+        <p class="auth-text">Он понадобится для входа в панель. Пароль хранится на сервере только в виде хеша.</p>
+        <form id="setup-form" class="auth-form" novalidate>
+          <div class="field">
+            <label for="setup-password">Пароль</label>
+            <div class="input-with-button">
+              <input id="setup-password" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required aria-describedby="setup-password-hint">
+              <button type="button" class="input-button" id="setup-toggle-password" aria-controls="setup-password setup-confirm" aria-pressed="false">Показать</button>
+            </div>
+            <p class="field-hint" id="setup-password-hint">От 8 до 128 символов.</p>
+          </div>
+          <div class="field">
+            <label for="setup-confirm">Повторите пароль</label>
+            <input id="setup-confirm" name="confirm" type="password" autocomplete="new-password" maxlength="128" required>
+          </div>
+          <div class="form-error" id="setup-error" role="alert" hidden></div>
+          <button type="submit" class="btn btn--primary btn--full" id="setup-submit">Создать пароль и войти</button>
+        </form>
+      </div>
+
+      <div id="auth-login" class="auth-state" hidden>
+        <p class="eyebrow">Вход</p>
+        <h1 class="auth-title">Панель управления</h1>
+        <p class="auth-text">Введите пароль администратора, чтобы открыть заявки и контент сайта.</p>
+        <div class="notice notice--info" id="login-notice" role="status" hidden></div>
+        <form id="login-form" class="auth-form" novalidate>
+          <div class="field">
+            <label for="login-password">Пароль</label>
+            <div class="input-with-button">
+              <input id="login-password" name="password" type="password" autocomplete="current-password" maxlength="128" required>
+              <button type="button" class="input-button" id="login-toggle-password" aria-controls="login-password" aria-pressed="false">Показать</button>
+            </div>
+          </div>
+          <label class="checkline">
+            <input type="checkbox" id="login-remember" name="remember">
+            <span>Запомнить меня на 30 дней</span>
+          </label>
+          <div class="form-error" id="login-error" role="alert" hidden></div>
+          <button type="submit" class="btn btn--primary btn--full" id="login-submit">Войти</button>
+        </form>
+        <p class="auth-help">Пароль задаётся переменной <code>ADMIN_PASSWORD</code> или создаётся при первом запуске.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ============ Приложение ============ -->
+<div id="app" class="app" hidden>
+  <a class="skip-link" href="#main-content">Перейти к содержанию</a>
+
+  <div class="sidebar-backdrop" id="sidebar-backdrop" hidden></div>
+
+  <aside class="sidebar" id="sidebar" aria-label="Меню панели управления">
+    <div class="sidebar-head">
+      <a class="sidebar-brand" href="#dashboard" data-section-link="dashboard" aria-label="БарберПро — на обзор">
+        <svg class="brand-mark brand-mark--brass" viewBox="0 0 44 44" width="38" height="38" aria-hidden="true" focusable="false">
+          <rect width="44" height="44" fill="currentColor"/>
+          <path d="M12 11l10 22M23 11l10 22" stroke="#f4f4ef" stroke-width="3.5"/>
+          <path d="M31 11l3.5 8" stroke="#c3a45c" stroke-width="3.5"/>
+        </svg>
+        <span class="sidebar-brand-text">
+          <strong>БарберПро</strong>
+          <span>Панель управления</span>
+        </span>
+      </a>
+      <button type="button" class="icon-btn sidebar-close" id="drawer-close" aria-label="Закрыть меню">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+
+    <nav class="sidebar-nav" id="sidebar-nav" aria-label="Разделы">
+      <button type="button" class="nav-item" data-section="dashboard">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="6.5" height="6.5"/><rect x="13.5" y="4" width="6.5" height="6.5"/><rect x="4" y="13.5" width="6.5" height="6.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5"/></svg>
+        <span>Обзор</span>
+      </button>
+      <button type="button" class="nav-item" data-section="bookings">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="5.5" width="16" height="14.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4M8 14h3M8 17h6"/></svg>
+        <span>Записи</span>
+        <span class="nav-badge" id="nav-bookings-badge" hidden>0</span>
+      </button>
+      <button type="button" class="nav-item" data-section="services">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="7" cy="7" r="2.5"/><circle cx="7" cy="17" r="2.5"/><path d="M9.2 8.4L20 18M9.2 15.6L20 6M14.5 12l-2 2"/></svg>
+        <span>Услуги</span>
+      </button>
+      <button type="button" class="nav-item" data-section="gallery">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="5" width="16" height="14"/><circle cx="9" cy="10" r="1.5"/><path d="M5 17l4.5-4.5 3.5 3.5 2.5-2.5L20 17.5"/></svg>
+        <span>Галерея</span>
+      </button>
+      <button type="button" class="nav-item" data-section="reviews">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 6h14v9.5H11l-4 3.5v-3.5H5z"/><path d="M9 10h6M9 12.8h4"/></svg>
+        <span>Отзывы</span>
+      </button>
+      <button type="button" class="nav-item" data-section="settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 7h14M5 12h14M5 17h14"/><circle cx="9" cy="7" r="2" fill="currentColor" class="icon-dot"/><circle cx="15" cy="12" r="2" fill="currentColor" class="icon-dot"/><circle cx="8" cy="17" r="2" fill="currentColor" class="icon-dot"/></svg>
+        <span>Настройки</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-foot">
+      <a class="sidebar-link" href="../" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13 5h6v6M19 5l-8 8M10 6H5v13h13v-5"/></svg>
+        <span>Открыть сайт</span>
+      </a>
+      <button type="button" class="sidebar-link" id="logout-btn">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 5H5v14h5M14 8l4 4-4 4M18 12H9"/></svg>
+        <span id="logout-label">Выйти</span>
+      </button>
+    </div>
+  </aside>
+
+  <div class="app-column">
+    <header class="topbar">
+      <button type="button" class="icon-btn topbar-menu" id="menu-btn" aria-label="Открыть меню" aria-controls="sidebar" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <button type="button" class="topbar-brand" data-section-link="dashboard" aria-label="БарберПро — на обзор">
+        <svg class="brand-mark" viewBox="0 0 44 44" width="30" height="30" aria-hidden="true" focusable="false">
+          <rect width="44" height="44" fill="currentColor"/>
+          <path d="M12 11l10 22M23 11l10 22" stroke="#f4f4ef" stroke-width="3.5"/>
+          <path d="M31 11l3.5 8" stroke="#c3a45c" stroke-width="3.5"/>
+        </svg>
+        <span>БарберПро</span>
+      </button>
+      <button type="button" class="topbar-new" id="topbar-bookings" aria-label="Открыть новые заявки" hidden>
+        <span class="topbar-new-dot" aria-hidden="true"></span>
+        <span id="topbar-bookings-count">0</span>
+        <span class="topbar-new-label">новых</span>
+      </button>
+    </header>
+
+    <main class="main" id="main-content" tabindex="-1">
+      <div id="app-loading" class="app-state">
+        <span class="spinner" aria-hidden="true"></span>
+        <p class="eyebrow">Загрузка данных</p>
+        <h1 class="app-state-title">Открываем книгу заказов…</h1>
+        <p class="app-state-text">Загружаем контент сайта и список заявок.</p>
+      </div>
+
+      <div id="app-error" class="app-state app-state--error" hidden>
+        <p class="eyebrow">Ошибка загрузки</p>
+        <h1 class="app-state-title">Не удалось загрузить данные сайта</h1>
+        <p class="app-state-text" id="app-error-text">Сервер не ответил на запрос контента. Проверьте соединение и попробуйте ещё раз.</p>
+        <button type="button" class="btn btn--primary" id="app-retry">Повторить</button>
+      </div>
+
+      <div id="workspace" hidden>
+        <div class="validation-banner" id="validation-banner" role="alert" hidden>
+          <div class="validation-banner-copy">
+            <strong>Сервер не принял изменения</strong>
+            <p>Исправьте отмеченные поля и сохраните снова.</p>
+            <ul id="validation-list"></ul>
+          </div>
+          <button type="button" class="icon-btn icon-btn--dark" id="validation-close" aria-label="Скрыть сообщения об ошибках">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+
+        <div class="conflict-banner" id="conflict-banner" role="alert" hidden>
+          <div class="conflict-banner-copy">
+            <strong>Контент на сервере изменился</strong>
+            <p>Пока вы редактировали черновик, появилась более новая версия. Загрузите её, чтобы продолжить без конфликта.</p>
+          </div>
+          <button type="button" class="btn btn--brass" id="conflict-reload">Загрузить заново</button>
+        </div>
+
+        <section class="view" id="view-dashboard" data-view="dashboard" aria-label="Обзор" hidden></section>
+        <section class="view" id="view-bookings" data-view="bookings" aria-label="Записи" hidden></section>
+        <section class="view" id="view-services" data-view="services" aria-label="Услуги" hidden></section>
+        <section class="view" id="view-gallery" data-view="gallery" aria-label="Галерея" hidden></section>
+        <section class="view" id="view-reviews" data-view="reviews" aria-label="Отзывы" hidden></section>
+
+        <section class="view" id="view-settings" data-view="settings" aria-label="Настройки" hidden>
+          <header class="page-head">
+            <div class="page-head-copy">
+              <p class="eyebrow">Содержимое сайта</p>
+              <h1 class="page-title" id="settings-title">Настройки</h1>
+              <p class="page-sub">Контакты, график, онлайн-запись и тексты главной страницы. Изменения публикуются кнопкой внизу.</p>
+            </div>
+          </header>
+
+          <div class="settings-form" id="settings-form">
+            <section class="settings-section" aria-labelledby="settings-contacts-title">
+              <header class="settings-section-head">
+                <span class="settings-number" aria-hidden="true">01</span>
+                <div>
+                  <h2 class="settings-title" id="settings-contacts-title">Контакты и график</h2>
+                  <p class="settings-desc">Телефон, адрес, часы работы, рейтинг и ссылки на 2ГИС.</p>
+                </div>
+              </header>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="shop-phone">Телефон</label>
+                  <input id="shop-phone" type="tel" data-field="shop.phone" autocomplete="tel">
+                  <p class="field-hint">В том виде, в каком он показывается на сайте.</p>
+                </div>
+                <div class="field">
+                  <label for="shop-address">Адрес</label>
+                  <input id="shop-address" type="text" data-field="shop.address" autocomplete="street-address">
+                </div>
+                <div class="field">
+                  <label for="shop-city">Город</label>
+                  <input id="shop-city" type="text" data-field="shop.city">
+                </div>
+                <div class="field">
+                  <label for="shop-region">Регион</label>
+                  <input id="shop-region" type="text" data-field="shop.region">
+                </div>
+                <div class="field">
+                  <label for="shop-postal-code">Индекс</label>
+                  <input id="shop-postal-code" type="text" inputmode="numeric" data-field="shop.postalCode" autocomplete="postal-code">
+                </div>
+                <div class="field">
+                  <label for="shop-payment">Оплата</label>
+                  <input id="shop-payment" type="text" data-field="shop.payment">
+                </div>
+                <div class="field">
+                  <label for="shop-opens-at">Открытие</label>
+                  <input id="shop-opens-at" type="time" data-field="shop.opensAt">
+                </div>
+                <div class="field">
+                  <label for="shop-closes-at">Закрытие</label>
+                  <input id="shop-closes-at" type="time" data-field="shop.closesAt">
+                </div>
+                <div class="field field--wide">
+                  <p class="schedule-preview" id="schedule-preview" aria-live="polite">Ежедневно, 10:00–21:00</p>
+                </div>
+                <div class="field field--wide">
+                  <label for="shop-landmark">Ориентир</label>
+                  <input id="shop-landmark" type="text" data-field="shop.landmark">
+                </div>
+                <div class="field">
+                  <label for="shop-rating">Рейтинг</label>
+                  <input id="shop-rating" type="number" min="0" max="5" step="0.1" inputmode="decimal" data-field="shop.rating">
+                  <p class="field-hint">От 0 до 5, можно с десятыми: например, 4,9.</p>
+                </div>
+                <div class="field">
+                  <label for="shop-ratings-count">Число оценок</label>
+                  <input id="shop-ratings-count" type="number" min="0" step="1" inputmode="numeric" data-field="shop.ratingsCount">
+                </div>
+                <div class="field">
+                  <label for="shop-reviews-count">Число отзывов</label>
+                  <input id="shop-reviews-count" type="number" min="0" step="1" inputmode="numeric" data-field="shop.reviewsCount">
+                </div>
+                <div class="field field--wide">
+                  <label for="shop-2gis-url">2ГИС: основная страница</label>
+                  <input id="shop-2gis-url" type="url" data-field="shop.twoGisUrl" spellcheck="false">
+                  <p class="field-hint">Полная ссылка, начинающаяся с https://</p>
+                </div>
+                <div class="field field--wide">
+                  <label for="shop-2gis-reviews-url">2ГИС: отзывы</label>
+                  <input id="shop-2gis-reviews-url" type="url" data-field="shop.twoGisReviewsUrl" spellcheck="false">
+                </div>
+                <div class="field field--wide">
+                  <label for="shop-2gis-gallery-url">2ГИС: галерея</label>
+                  <input id="shop-2gis-gallery-url" type="url" data-field="shop.twoGisGalleryUrl" spellcheck="false">
+                </div>
+                <div class="field field--wide">
+                  <label for="shop-directions-url">2ГИС: маршрут</label>
+                  <input id="shop-directions-url" type="url" data-field="shop.directionsUrl" spellcheck="false">
+                </div>
+              </div>
+            </section>
+
+            <section class="settings-section" aria-labelledby="settings-booking-title">
+              <header class="settings-section-head">
+                <span class="settings-number" aria-hidden="true">02</span>
+                <div>
+                  <h2 class="settings-title" id="settings-booking-title">Онлайн-запись</h2>
+                  <p class="settings-desc">Когда форма записи видна на сайте и какие интервалы она предлагает.</p>
+                </div>
+              </header>
+              <div class="form-grid">
+                <div class="field field--wide">
+                  <label class="checkline checkline--boxed">
+                    <input type="checkbox" data-field="booking.enabled">
+                    <span>
+                      <strong>Принимать онлайн-записи</strong>
+                      <small>Если выключить, форма записи на сайте скроется, а кнопки будут вести на телефон.</small>
+                    </span>
+                  </label>
+                </div>
+                <div class="field field--wide">
+                  <label for="booking-intro">Вступление</label>
+                  <textarea id="booking-intro" rows="3" data-field="booking.intro"></textarea>
+                  <p class="field-hint">Текст слева от формы записи.</p>
+                </div>
+                <div class="field field--wide">
+                  <label for="booking-success">Сообщение после отправки</label>
+                  <textarea id="booking-success" rows="3" data-field="booking.successMessage"></textarea>
+                </div>
+                <div class="field">
+                  <label for="booking-step">Шаг времени</label>
+                  <select id="booking-step" data-field="booking.slotStepMinutes">
+                    <option value="30">30 минут</option>
+                    <option value="60">60 минут</option>
+                  </select>
+                  <p class="field-hint">С каким интервалом предлагать время визита.</p>
+                </div>
+                <div class="field">
+                  <label for="booking-days">Горизонт записи, дней</label>
+                  <input id="booking-days" type="number" min="1" max="60" step="1" inputmode="numeric" data-field="booking.maxDaysAhead">
+                  <p class="field-hint">От 1 до 60 дней вперёд.</p>
+                </div>
+              </div>
+            </section>
+
+            <section class="settings-section" aria-labelledby="settings-hero-title">
+              <header class="settings-section-head">
+                <span class="settings-number" aria-hidden="true">03</span>
+                <div>
+                  <h2 class="settings-title" id="settings-hero-title">Главный экран</h2>
+                  <p class="settings-desc">Первое, что видит посетитель сайта: надпись над заголовком, строки заголовка и подпись к фото.</p>
+                </div>
+              </header>
+              <div class="form-grid">
+                <div class="field field--wide">
+                  <label for="hero-kicker">Надпись над заголовком</label>
+                  <input id="hero-kicker" type="text" data-field="hero.kicker">
+                </div>
+                <div class="field">
+                  <label for="hero-title-1">Первая строка заголовка</label>
+                  <input id="hero-title-1" type="text" data-field="hero.titleLine1">
+                </div>
+                <div class="field">
+                  <label for="hero-title-2">Вторая строка заголовка</label>
+                  <input id="hero-title-2" type="text" data-field="hero.titleLine2">
+                </div>
+                <div class="field field--wide">
+                  <label for="hero-lede">Подзаголовок</label>
+                  <textarea id="hero-lede" rows="3" data-field="hero.lede"></textarea>
+                </div>
+                <div class="field">
+                  <label for="hero-featured-service">Услуга на фото</label>
+                  <input id="hero-featured-service" type="text" data-field="hero.featuredService">
+                </div>
+                <div class="field">
+                  <label for="hero-featured-price">Цена на фото, ₽</label>
+                  <input id="hero-featured-price" type="number" min="0" step="1" inputmode="numeric" data-field="hero.featuredPrice">
+                </div>
+              </div>
+            </section>
+
+            <section class="settings-section" aria-labelledby="settings-about-title">
+              <header class="settings-section-head">
+                <span class="settings-number" aria-hidden="true">04</span>
+                <div>
+                  <h2 class="settings-title" id="settings-about-title">О нас</h2>
+                  <p class="settings-desc">Текст блока «О барбершопе»: лид и два абзаца.</p>
+                </div>
+              </header>
+              <div class="form-grid">
+                <div class="field field--wide">
+                  <label for="about-lead">Лид</label>
+                  <textarea id="about-lead" rows="3" data-field="about.lead"></textarea>
+                </div>
+                <div class="field field--wide">
+                  <label for="about-paragraph-1">Первый абзац</label>
+                  <textarea id="about-paragraph-1" rows="4" data-field="about.paragraph1"></textarea>
+                </div>
+                <div class="field field--wide">
+                  <label for="about-paragraph-2">Второй абзац</label>
+                  <textarea id="about-paragraph-2" rows="4" data-field="about.paragraph2"></textarea>
+                </div>
+              </div>
+            </section>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div class="savebar" id="savebar" hidden>
+    <div class="savebar-inner">
+      <p class="savebar-status" id="savebar-text">Есть несохранённые изменения</p>
+      <div class="savebar-actions">
+        <button type="button" class="btn btn--ghost-light" id="discard-btn">Отменить</button>
+        <button type="button" class="btn btn--brass" id="save-btn">Сохранить и опубликовать</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ Диалог заявки ============ -->
+<dialog class="modal" id="booking-dialog" aria-labelledby="booking-dialog-title">
+  <div class="modal-frame">
+    <header class="modal-head">
+      <div>
+        <p class="eyebrow" id="booking-dialog-eyebrow">Заявка</p>
+        <h2 class="modal-title" id="booking-dialog-title">Заявка</h2>
+      </div>
+      <button type="button" class="icon-btn modal-close" data-close-dialog aria-label="Закрыть окно заявки">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </header>
+    <div class="modal-body">
+      <dl class="booking-facts" id="booking-facts"></dl>
+      <section class="dialog-section" aria-labelledby="booking-comment-title">
+        <h3 class="dialog-section-title" id="booking-comment-title">Комментарий клиента</h3>
+        <p class="quote-box" id="booking-comment"></p>
+      </section>
+      <form id="booking-form" class="dialog-form" novalidate>
+        <div class="field">
+          <label for="booking-status">Статус заявки</label>
+          <select id="booking-status">
+            <option value="new">Новая</option>
+            <option value="confirmed">Подтверждена</option>
+            <option value="done">Выполнена</option>
+            <option value="cancelled">Отменена</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="booking-note">Заметка администратора</label>
+          <textarea id="booking-note" rows="3" maxlength="1000" aria-describedby="booking-note-hint"></textarea>
+          <p class="field-hint" id="booking-note-hint">Видна только в панели управления. До 1000 символов.</p>
+        </div>
+        <div class="form-error" id="booking-form-error" role="alert" hidden></div>
+      </form>
+    </div>
+    <footer class="modal-foot modal-foot--split">
+      <button type="button" class="btn btn--danger-ghost" id="booking-delete-btn">Удалить</button>
+      <div class="modal-foot-actions">
+        <button type="button" class="btn btn--ghost" data-close-dialog>Отмена</button>
+        <button type="submit" form="booking-form" class="btn btn--primary" id="booking-save-btn">Сохранить</button>
+      </div>
+    </footer>
+  </div>
+</dialog>
+
+<!-- ============ Диалог услуги ============ -->
+<dialog class="modal modal--narrow" id="service-dialog" aria-labelledby="service-dialog-title">
+  <div class="modal-frame">
+    <header class="modal-head">
+      <div>
+        <p class="eyebrow">Прайс-лист</p>
+        <h2 class="modal-title" id="service-dialog-title">Новая услуга</h2>
+      </div>
+      <button type="button" class="icon-btn modal-close" data-close-dialog aria-label="Закрыть окно услуги">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </header>
+    <form id="service-form" novalidate>
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="field">
+            <label for="service-group">Группа</label>
+            <input id="service-group" name="group" type="text" list="service-groups" maxlength="80" autocomplete="off">
+            <datalist id="service-groups">
+              <option value="Стрижки"></option>
+              <option value="Борода"></option>
+              <option value="Уход"></option>
+            </datalist>
+            <p class="field-hint">Например, «Стрижки», «Борода» или «Уход».</p>
+          </div>
+          <div class="field">
+            <label for="service-name">Название</label>
+            <input id="service-name" name="name" type="text" maxlength="120" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="service-price">Цена, ₽</label>
+            <input id="service-price" name="price" type="number" min="0" max="100000" step="1" inputmode="numeric">
+            <p class="field-hint">Целое число от 0 до 100 000.</p>
+          </div>
+          <div class="field">
+            <label for="service-duration">Длительность, мин</label>
+            <input id="service-duration" name="duration" type="number" min="10" max="240" step="1" inputmode="numeric">
+            <p class="field-hint">Целое число от 10 до 240 минут.</p>
+          </div>
+          <div class="field field--wide">
+            <label class="checkline checkline--boxed">
+              <input type="checkbox" id="service-active" checked>
+              <span>
+                <strong>Показывать на сайте</strong>
+                <small>Скрытая услуга не появляется в прайсе и недоступна для записи.</small>
+              </span>
+            </label>
+          </div>
+        </div>
+        <div class="form-error" id="service-form-error" role="alert" hidden></div>
+      </div>
+      <footer class="modal-foot">
+        <div class="modal-foot-actions">
+          <button type="button" class="btn btn--ghost" data-close-dialog>Отмена</button>
+          <button type="submit" class="btn btn--primary" id="service-save-btn">Добавить услугу</button>
+        </div>
+      </footer>
+    </form>
+  </div>
+</dialog>
+
+<!-- ============ Диалог фото галереи ============ -->
+<dialog class="modal modal--wide" id="gallery-dialog" aria-labelledby="gallery-dialog-title">
+  <div class="modal-frame">
+    <header class="modal-head">
+      <div>
+        <p class="eyebrow">Галерея</p>
+        <h2 class="modal-title" id="gallery-dialog-title">Новое фото</h2>
+      </div>
+      <button type="button" class="icon-btn modal-close" data-close-dialog aria-label="Закрыть окно фотографии">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </header>
+    <form id="gallery-form" novalidate>
+      <div class="modal-body">
+        <div class="gallery-preview" id="gallery-preview">
+          <div class="gallery-preview-empty" id="gallery-preview-empty">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="5" width="17" height="14"/><circle cx="8.5" cy="10" r="1.5"/><path d="M4.5 17l4.5-4.5 3.5 3.5 2.5-2.5 4.5 4"/></svg>
+            <span>Предпросмотр появится после выбора фото</span>
+          </div>
+          <img id="gallery-preview-img" alt="" hidden>
+          <span class="gallery-preview-meta" id="gallery-preview-meta" hidden></span>
+        </div>
+
+        <div class="field">
+          <span class="field-label" id="gallery-source-label">Источник фото</span>
+          <div class="segmented" role="radiogroup" aria-labelledby="gallery-source-label">
+            <label class="segmented-option">
+              <input type="radio" name="gallery-source" id="gallery-source-upload" value="upload" checked>
+              <span>Загрузить файл</span>
+            </label>
+            <label class="segmented-option">
+              <input type="radio" name="gallery-source" id="gallery-source-stock" value="stock">
+              <span>Готовое фото сайта</span>
+            </label>
+          </div>
+        </div>
+
+        <div id="gallery-upload-panel" class="source-panel">
+          <div class="upload-box">
+            <label class="upload-label" for="gallery-file">Файл изображения</label>
+            <input id="gallery-file" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp">
+            <p class="field-hint" id="gallery-file-hint">JPG, PNG или WebP, не больше 5 МБ. Фото загрузится на сервер при сохранении.</p>
+            <p class="upload-current" id="gallery-current-note" hidden></p>
+          </div>
+          <p class="field-error" id="gallery-image-error" role="alert" hidden></p>
+        </div>
+
+        <div id="gallery-stock-panel" class="source-panel" hidden>
+          <div class="stock-grid" id="gallery-stock-list" role="radiogroup" aria-label="Готовые фото сайта"></div>
+          <p class="field-error" id="gallery-stock-error" role="alert" hidden></p>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="gallery-caption">Подпись на сайте</label>
+            <input id="gallery-caption" type="text" maxlength="120" autocomplete="off">
+            <p class="field-hint">Короткая подпись на карточке фото.</p>
+          </div>
+          <div class="field">
+            <label for="gallery-layout">Формат в сетке</label>
+            <select id="gallery-layout">
+              <option value="normal">Обычное</option>
+              <option value="wide">Широкое</option>
+              <option value="tall">Высокое</option>
+            </select>
+          </div>
+          <div class="field field--wide">
+            <label for="gallery-alt">Описание для доступности</label>
+            <input id="gallery-alt" type="text" maxlength="200" autocomplete="off">
+            <p class="field-hint">Обязательно. Опишите, что изображено на фото.</p>
+          </div>
+          <div class="field field--wide">
+            <label for="gallery-lightbox-caption">Подпись для просмотра во весь экран</label>
+            <input id="gallery-lightbox-caption" type="text" maxlength="200" autocomplete="off">
+          </div>
+        </div>
+        <div class="form-error" id="gallery-form-error" role="alert" hidden></div>
+      </div>
+      <footer class="modal-foot">
+        <div class="modal-foot-actions">
+          <button type="button" class="btn btn--ghost" data-close-dialog>Отмена</button>
+          <button type="submit" class="btn btn--primary" id="gallery-save-btn">Добавить фото</button>
+        </div>
+      </footer>
+    </form>
+  </div>
+</dialog>
+
+<!-- ============ Диалог отзыва ============ -->
+<dialog class="modal modal--narrow" id="review-dialog" aria-labelledby="review-dialog-title">
+  <div class="modal-frame">
+    <header class="modal-head">
+      <div>
+        <p class="eyebrow">Отзывы</p>
+        <h2 class="modal-title" id="review-dialog-title">Новый отзыв</h2>
+      </div>
+      <button type="button" class="icon-btn modal-close" data-close-dialog aria-label="Закрыть окно отзыва">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </header>
+    <form id="review-form" novalidate>
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="field">
+            <label for="review-author">Автор</label>
+            <input id="review-author" type="text" maxlength="60" autocomplete="off">
+            <p class="field-hint">От 2 до 60 символов.</p>
+          </div>
+          <div class="field">
+            <label for="review-source">Источник</label>
+            <input id="review-source" type="text" maxlength="30" autocomplete="off">
+            <p class="field-hint">До 30 символов, по умолчанию «2ГИС».</p>
+          </div>
+          <div class="field field--wide">
+            <label for="review-text">Текст отзыва</label>
+            <textarea id="review-text" rows="6" maxlength="700"></textarea>
+            <p class="field-hint"><span id="review-text-count">0</span> / 700 символов · от 5 до 700.</p>
+          </div>
+        </div>
+        <div class="form-error" id="review-form-error" role="alert" hidden></div>
+      </div>
+      <footer class="modal-foot">
+        <div class="modal-foot-actions">
+          <button type="button" class="btn btn--ghost" data-close-dialog>Отмена</button>
+          <button type="submit" class="btn btn--primary" id="review-save-btn">Добавить отзыв</button>
+        </div>
+      </footer>
+    </form>
+  </div>
+</dialog>
+
+<!-- ============ Диалог подтверждения ============ -->
+<dialog class="modal modal--confirm" id="confirm-dialog" aria-labelledby="confirm-dialog-title" aria-describedby="confirm-dialog-message">
+  <div class="modal-frame">
+    <header class="modal-head">
+      <div>
+        <p class="eyebrow" id="confirm-dialog-eyebrow">Подтверждение</p>
+        <h2 class="modal-title" id="confirm-dialog-title">Вы уверены?</h2>
+      </div>
+    </header>
+    <div class="modal-body">
+      <p class="confirm-message" id="confirm-dialog-message"></p>
+    </div>
+    <footer class="modal-foot">
+      <div class="modal-foot-actions">
+        <button type="button" class="btn btn--ghost" id="confirm-cancel">Оставить</button>
+        <button type="button" class="btn btn--danger" id="confirm-ok">Подтвердить</button>
+      </div>
+    </footer>
+  </div>
+</dialog>
+
+</body>
+</html>

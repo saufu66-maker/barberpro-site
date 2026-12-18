@@ -1,0 +1,182 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-17T09:00:00.000Z",
+  "shop": {
+    "phone": "+7 922 999-90-44",
+    "address": "6-й микрорайон, 54",
+    "city": "Нефтеюганск",
+    "region": "Ханты-Мансийский автономный округ — Югра",
+    "postalCode": "628303",
+    "opensAt": "10:00",
+    "closesAt": "21:00",
+    "payment": "Наличными и банковской картой",
+    "landmark": "Городской суд в 100 метрах, 6 парковок рядом",
+    "rating": 5,
+    "ratingsCount": 35,
+    "reviewsCount": 32,
+    "twoGisUrl": "https://2gis.ru/nefteyugansk/firm/70000001103828046",
+    "twoGisReviewsUrl": "https://2gis.ru/nefteyugansk/firm/70000001103828046/tab/reviews",
+    "twoGisGalleryUrl": "https://2gis.ru/nefteyugansk/gallery/firm/70000001103828046",
+    "directionsUrl": "https://2gis.ru/nefteyugansk/directions/points/%7C72.621052%2C61.094345%3B70000001103828046"
+  },
+  "hero": {
+    "kicker": "Нефтеюганск, 6-й микрорайон, 54",
+    "titleLine1": "Стригут",
+    "titleLine2": "здесь",
+    "lede": "Мужские и детские стрижки, оформление усов и бороды. Каждый день с 10:00 до 21:00.",
+    "featuredService": "Мужская стрижка",
+    "featuredPrice": 800
+  },
+  "about": {
+    "lead": "Здесь стригут мужчин и детей, оформляют усы и бороду, тонируют седину и делают укладку.",
+    "paragraph1": "БарберПро работает каждый день с 10:00 до 21:00. Записаться можно по телефону или онлайн, а оплатить визит — наличными или картой.",
+    "paragraph2": "В отзывах на 2ГИС посетители отмечают атмосферу, скорость работы и качество стрижки. Средняя оценка — 5,0 при 35 оценках."
+  },
+  "services": [
+    {
+      "id": "men-haircut",
+      "group": "Стрижки",
+      "name": "Мужская стрижка",
+      "price": 800,
+      "duration": 45,
+      "active": true
+    },
+    {
+      "id": "kids-haircut",
+      "group": "Стрижки",
+      "name": "Детская стрижка",
+      "price": 700,
+      "duration": 45,
+      "active": true
+    },
+    {
+      "id": "machine-haircut",
+      "group": "Стрижки",
+      "name": "Стрижка машинкой",
+      "price": 300,
+      "duration": 25,
+      "active": true
+    },
+    {
+      "id": "beard-shaping",
+      "group": "Борода",
+      "name": "Оформление усов и бороды",
+      "price": 600,
+      "duration": 45,
+      "active": true
+    },
+    {
+      "id": "beard-tint",
+      "group": "Борода",
+      "name": "Тонировка бороды",
+      "price": 700,
+      "duration": 45,
+      "active": true
+    },
+    {
+      "id": "wax-correction",
+      "group": "Борода",
+      "name": "Коррекция воском",
+      "price": 350,
+      "duration": 25,
+      "active": true
+    },
+    {
+      "id": "gray-tint",
+      "group": "Уход",
+      "name": "Тонировка седины",
+      "price": 700,
+      "duration": 60,
+      "active": true
+    },
+    {
+      "id": "styling",
+      "group": "Уход",
+      "name": "Укладка",
+      "price": 400,
+      "duration": 30,
+      "active": true
+    },
+    {
+      "id": "head-wash",
+      "group": "Уход",
+      "name": "Мытьё головы",
+      "price": 200,
+      "duration": 20,
+      "active": true
+    }
+  ],
+  "gallery": [
+    {
+      "id": "exterior",
+      "src": "assets/images/exterior.jpg",
+      "webp": "assets/images/exterior.webp",
+      "alt": "Фасад барбершопа БарберПро",
+      "caption": "Фасад",
+      "lightboxCaption": "Фасад барбершопа на 6-м микрорайоне",
+      "layout": "tall",
+      "width": 900,
+      "height": 1200
+    },
+    {
+      "id": "tools",
+      "src": "assets/images/tools.jpg",
+      "webp": "assets/images/tools.webp",
+      "alt": "Рабочее место барбера с инструментами",
+      "caption": "Рабочее место",
+      "lightboxCaption": "Рабочее место барбера",
+      "layout": "wide",
+      "width": 900,
+      "height": 1200
+    },
+    {
+      "id": "interior",
+      "src": "assets/images/interior.jpg",
+      "webp": "assets/images/interior.webp",
+      "alt": "Зал барбершопа с зеркалами и рабочими местами",
+      "caption": "В зале",
+      "lightboxCaption": "Зал и рабочие места",
+      "layout": "normal",
+      "width": 900,
+      "height": 1200
+    },
+    {
+      "id": "fade",
+      "src": "assets/images/fade.jpg",
+      "webp": "assets/images/fade.webp",
+      "alt": "Мужская стрижка с плавным переходом, вид сзади",
+      "caption": "Результат",
+      "lightboxCaption": "Результат мужской стрижки",
+      "layout": "normal",
+      "width": 900,
+      "height": 1200
+    }
+  ],
+  "reviews": [
+    {
+      "id": "review-1",
+      "author": "Настюшка Опасность",
+      "text": "Мастер своего дела! Стриг моего парня, прям не узнать, наконец то сделали чётко) приятная атмосфера, цены приемлемы. Будем ходить постоянно",
+      "source": "2ГИС"
+    },
+    {
+      "id": "review-2",
+      "author": "Вячеслав",
+      "text": "Очень высокий уровень мастера. Уютно и красиво. Очень добродушный и профессиональный парень. Спасибо огромное!",
+      "source": "2ГИС"
+    },
+    {
+      "id": "review-3",
+      "author": "Серафим Крапивин",
+      "text": "Потрясающий сервис, очень приятный молодой человек подстриг. Сделали быстро и чётко",
+      "source": "2ГИС"
+    }
+  ],
+  "booking": {
+    "enabled": true,
+    "intro": "Оставьте имя, телефон и удобное время. Это заявка: администратор свяжется с вами, уточнит детали и подтвердит визит.",
+    "successMessage": "Заявка принята. Администратор перезвонит, чтобы подтвердить время визита.",
+    "slotStepMinutes": 60,
+    "maxDaysAhead": 30
+  }
+}

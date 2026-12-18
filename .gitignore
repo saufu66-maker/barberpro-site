@@ -8,3 +8,6 @@ dist/
 Thumbs.db
 .playwright-mcp/
 lighthouse-report*.json
+.data/
+uploads/
+.superpowers/
