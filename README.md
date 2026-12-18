@@ -135,7 +135,7 @@ NODE_ENV=production HOST=0.0.0.0 PORT=3000 DATA_DIR=/var/lib/barberpro UPLOADS_D
 
 Прокси должен передавать заголовок `X-Forwarded-Proto: https`, а каталоги `DATA_DIR` и `UPLOADS_DIR` стоит разместить на постоянном диске и включить в резервное копирование. Для запуска в фоне используйте systemd, pm2 или аналогичный менеджер процессов.
 
-**GitHub Pages (только витрина):** `npm run build` собирает `dist/` — `index.html`, `privacy.html`, `favicon.svg`, `robots.txt`, `assets/` и `admin/`. Публичная страница работает как визитка, но форма записи не сможет отправить заявку (покажет ошибку и телефон), а панель `/admin/` покажет экран «Сервер управления недоступен». Для приёма заявок и управления контентом нужен Node-сервер.
+**GitHub Pages (только витрина):** каждый push в `main` запускает GitHub Actions (`.github/workflows/deploy.yml`): тесты, сборка `dist/` и публикация на [saufu66-maker.github.io/barberpro-site](https://saufu66-maker.github.io/barberpro-site/). В `dist/` попадают только `index.html`, `privacy.html`, `favicon.svg`, `robots.txt`, `assets/` и `admin/`. Публичная страница работает как визитка, но форма записи не сможет отправить заявку (покажет ошибку и телефон), а панель `/admin/` покажет экран «Сервер управления недоступен». Для приёма заявок и управления контентом нужен Node-сервер.
 
 ## Проверки
 
